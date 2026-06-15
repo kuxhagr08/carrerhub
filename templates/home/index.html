@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}CareerHub — Find Your Dream Job in India{% endblock %}
+
+{% block content %}
+
+<!-- ─── Hero Section ─────────────────────────────── -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content container">
+    <div class="hero-badge animate-fade-up">
+      🚀 <span>#1 Job Portal for Tech Professionals in India</span>
+    </div>
+
+    <h1>
+      Find Your <span class="gradient-text" id="typewriter-target">Dream Job</span><span class="typewriter-cursor"></span><br>
+      Starts Here
+    </h1>
+
+    <p>Connect with top companies. Discover opportunities that match your skills, passion, and ambition.</p>
+
+    <!-- Live Search Bar -->
+    <div class="search-hero-wrap">
+      <form class="hero-search" id="hero-search-form" action="{% url 'job_list' %}" method="GET">
+        <span style="padding:10px 10px 10px 16px;color:var(--text-muted);font-size:1.1rem;flex-shrink:0;">🔍</span>
+        <input type="text" name="q" id="hero-search-input" placeholder="Search jobs, skills, companies..." autocomplete="off">
+        <button type="submit" class="btn btn-primary" style="flex-shrink:0;">Search</button>
+      </form>
+      <!-- Live search dropdown -->
+      <div class="search-dropdown" id="search-dropdown"></div>
+    </div>
+
+    <!-- Popular Tags -->
+    <div class="hero-tags">
+      <a href="{% url 'job_list' %}?experience=fresher" class="hero-tag">🎓 Fresher Jobs</a>
+      <a href="{% url 'job_list' %}?job_type=remote" class="hero-tag">🏠 Remote</a>
+      <a href="{% url 'job_list' %}?q=python" class="hero-tag">🐍 Python</a>
+      <a href="{% url 'job_list' %}?q=react" class="hero-tag">⚛️ React</a>
+      <a href="{% url 'job_list' %}?job_type=internship" class="hero-tag">📚 Internship</a>
+      <a href="{% url 'job_list' %}?q=data" class="hero-tag">🤖 Data Science</a>
+    </div>
+
+    <!-- Stats -->
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <span data-count="{{ total_jobs }}">{{ total_jobs }}</span>
+        <small>Active Jobs</small>
+      </div>
+      <div class="hero-stat">
+        <span data-count="{{ total_companies }}">{{ total_companies }}</span>
+        <small>Companies</small>
+      </div>
+      <div class="hero-stat">
+        <span data-count="{{ total_candidates }}">{{ total_candidates }}</span>
+        <small>Job Seekers</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Categories Section ───────────────────────── -->
+{% if categories %}
+<section class="section" style="padding-top:60px;">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-label">Browse by Category</div>
+      <h2>Explore <span class="gradient-text">Popular Fields</span></h2>
+    </div>
+    <div class="categories-grid">
+      {% for cat in categories %}
+      <a href="{% url 'job_list' %}?category={{ cat.id }}" class="category-card reveal">
+        <div class="category-icon">{{ cat.icon }}</div>
+        <div class="category-name">{{ cat.name }}</div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ─── Featured Jobs ────────────────────────────── -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-label">Handpicked for You</div>
+      <h2>Featured <span class="gradient-text">Job Listings</span></h2>
+      <p>Explore top opportunities from leading companies across all industries</p>
+    </div>
+
+    {% if featured_jobs %}
+    <div class="jobs-grid">
+      {% for job in featured_jobs %}
+      <div class="job-card reveal">
+        <div class="job-card-header">
+          <div class="company-logo">
+            {% if job.company_logo %}
+              <img src="{{ job.company_logo.url }}" alt="{{ job.company_name }}">
+            {% else %}
+              {{ job.company_name|first|upper }}
+            {% endif %}
+          </div>
+          <div class="job-info">
+            <h3><a href="{% url 'job_detail' job.pk %}" style="color:inherit;">{{ job.title }}</a></h3>
+            <div class="company" style="display:flex;align-items:center;">
+              {{ job.company_name }}
+              {% if job.posted_by.recruiter_profile.is_verified %}
+                <span data-tooltip="Verified Employer" style="color:var(--success);margin-left:6px;font-size:1.1rem;cursor:help;">🛡️</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <div class="job-meta">
+          <div class="meta-item">📍 {{ job.location }}</div>
+          <div class="meta-item">⏰ {{ job.get_job_type_display }}</div>
+          <div class="meta-item">🎯 {{ job.get_experience_display }}</div>
+          <span class="deadline-badge" data-deadline="{{ job.days_remaining|default:'30' }}"></span>
+        </div>
+
+        {% if job.get_skills_list %}
+        <div class="job-skills">
+          {% for skill in job.get_skills_list|slice:":4" %}
+            <span class="skill-tag">{{ skill }}</span>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="job-card-footer">
+          <span class="salary">
+            {% if job.salary_min and job.salary_max %}
+              {{ job.get_salary_display }}
+            {% else %}
+              <span data-tooltip="Estimated Market Salary" style="color:var(--warning);border-bottom:1px dashed var(--warning);cursor:help;">{{ job.estimated_market_salary }}</span>
+            {% endif %}
+          </span>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <button class="btn btn-ghost btn-sm" data-share-job data-url="{{ request.scheme }}://{{ request.get_host }}{% url 'job_detail' job.pk %}" data-tooltip="Copy link to clipboard">🔗</button>
+            {% if user.is_authenticated and user.is_candidate %}
+              <button class="btn btn-ghost btn-sm"
+                data-quick-apply
+                data-job-id="{{ job.pk }}"
+                data-job-title="{{ job.title }}"
+                data-job-company="{{ job.company_name }}">
+                ⚡ Quick Apply
+              </button>
+            {% endif %}
+            <a href="{% url 'job_detail' job.pk %}" class="btn btn-primary btn-sm">View →</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div style="text-align:center;margin-top:48px;">
+      <a href="{% url 'job_list' %}" class="btn btn-outline btn-lg">Browse All Jobs →</a>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">💼</div>
+      <h3>No Jobs Posted Yet</h3>
+      <p>Be the first to post a job opportunity!</p>
+      {% if user.is_authenticated and user.is_recruiter %}
+        <a href="{% url 'post_job' %}" class="btn btn-primary">Post a Job</a>
+      {% else %}
+        <a href="{% url 'register' %}" class="btn btn-primary">Get Started</a>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- ─── How It Works ─────────────────────────────── -->
+<section class="section" style="background:rgba(255,255,255,0.015);">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-label">Simple Process</div>
+      <h2>How <span class="gradient-text">CareerHub</span> Works</h2>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card reveal">
+        <div class="step-number">1</div>
+        <h3>Create Profile</h3>
+        <p>Sign up as a candidate or recruiter. Complete your profile with skills, experience, and goals.</p>
+      </div>
+      <div class="step-card reveal">
+        <div class="step-number">2</div>
+        <h3>Discover Opportunities</h3>
+        <p>Browse thousands of job listings filtered by location, skills, salary, and job type.</p>
+      </div>
+      <div class="step-card reveal">
+        <div class="step-number">3</div>
+        <h3>Apply with Ease</h3>
+        <p>Submit your application with a cover letter and resume in just a few clicks.</p>
+      </div>
+      <div class="step-card reveal">
+        <div class="step-number">4</div>
+        <h3>Get Hired 🎉</h3>
+        <p>Track your application status in real-time and land your dream job!</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CTA Section ──────────────────────────────── -->
+<section class="section">
+  <div class="container">
+    <div style="
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(245, 158, 11, 0.1) 100%);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: 28px;
+      padding: 64px 40px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    ">
+      <div style="position:absolute;top:-50px;right:-50px;width:200px;height:200px;background:radial-gradient(circle,rgba(16, 185, 129, 0.15),transparent);border-radius:50%;"></div>
+      <div style="position:absolute;bottom:-50px;left:-50px;width:200px;height:200px;background:radial-gradient(circle,rgba(245, 158, 11, 0.15),transparent);border-radius:50%;"></div>
+      <div style="position:relative;z-index:1;">
+        <h2 style="margin-bottom:16px;">Ready to Take the Next Step?</h2>
+        <p style="color:var(--text-secondary);font-size:1.05rem;margin-bottom:36px;max-width:520px;margin-left:auto;margin-right:auto;">
+          Join thousands of professionals who found their dream jobs through CareerHub.
+        </p>
+        {% if not user.is_authenticated %}
+        <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+          <a href="{% url 'register' %}" class="btn btn-primary btn-lg">🚀 Get Started Free</a>
+          <a href="{% url 'job_list' %}" class="btn btn-ghost btn-lg">Browse Jobs →</a>
+        </div>
+        {% else %}
+        <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg">Go to Dashboard →</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

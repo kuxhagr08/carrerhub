@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Delete Job — CareerHub{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="container" style="max-width:480px;">
+    <div class="card" style="text-align:center;padding:48px 32px;">
+      <div style="font-size:3rem;margin-bottom:16px;">⚠️</div>
+      <h2 style="margin-bottom:12px;">Delete Job Posting?</h2>
+      <p style="color:var(--text-secondary);margin-bottom:8px;">You are about to permanently delete:</p>
+      <div style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);border-radius:10px;padding:16px;margin:16px 0 24px;">
+        <strong>{{ job.title }}</strong>
+        <div style="color:var(--text-muted);font-size:.875rem;margin-top:4px;">{{ job.company_name }} · {{ job.applications_count }} application{{ job.applications_count|pluralize }}</div>
+      </div>
+      <p style="color:var(--danger);font-size:.875rem;margin-bottom:28px;">This action cannot be undone. All applications for this job will also be deleted.</p>
+      <div style="display:flex;gap:12px;justify-content:center;">
+        <form method="POST">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger btn-lg">🗑️ Yes, Delete</button>
+        </form>
+        <a href="{% url 'manage_jobs' %}" class="btn btn-ghost btn-lg">Cancel</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}My Interviews — CareerHub{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="container" style="max-width:800px;">
+    <div class="page-header">
+      <h1>📅 Scheduled Interviews</h1>
+      <p style="color:var(--text-secondary);">Keep track of your upcoming and past interviews.</p>
+    </div>
+
+    {% if interviews %}
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      {% for interview in interviews %}
+      <div class="card" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
+        <div style="width:60px;height:60px;background:linear-gradient(135deg,var(--primary),var(--secondary));border-radius:12px;display:flex;flex-direction:column;justify-content:center;align-items:center;color:white;font-weight:700;">
+          <div style="font-size:1.2rem;line-height:1;">{{ interview.scheduled_time|date:"d" }}</div>
+          <div style="font-size:.75rem;text-transform:uppercase;">{{ interview.scheduled_time|date:"M" }}</div>
+        </div>
+        <div style="flex:1;min-width:200px;">
+          <h3 style="margin-bottom:4px;font-size:1.1rem;">{{ interview.application.job.title }}</h3>
+          <div style="color:var(--text-secondary);font-size:.9rem;">{{ interview.application.job.company_name }}</div>
+          <div style="display:flex;gap:12px;margin-top:8px;font-size:.85rem;color:var(--text-muted);">
+            <span>🕒 {{ interview.scheduled_time|date:"h:i A" }}</span>
+            <span>📍 {{ interview.location_or_link }}</span>
+          </div>
+        </div>
+        <div>
+          <a href="{% url 'job_detail' interview.application.job.pk %}" class="btn btn-outline btn-sm">View Job</a>
+        </div>
+        {% if interview.notes %}
+        <div style="width:100%;margin-top:8px;padding:12px;background:var(--bg-dark);border-radius:8px;border:1px solid var(--border);">
+          <div style="font-size:.75rem;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;letter-spacing:.05em;">Notes from Recruiter</div>
+          <p style="font-size:.85rem;color:var(--text-secondary);line-height:1.5;">{{ interview.notes }}</p>
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="card empty-state">
+      <div class="empty-icon">🛋️</div>
+      <h3>No interviews scheduled yet</h3>
+      <p>Keep applying to jobs to land your next interview.</p>
+      <a href="{% url 'job_list' %}" class="btn btn-primary">Browse Jobs</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

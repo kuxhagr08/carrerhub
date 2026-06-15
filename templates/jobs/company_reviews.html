@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Company Reviews — CareerHub{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="container" style="max-width:800px;">
+    <div class="page-header">
+      <h1>⭐ Company Reviews</h1>
+      <p style="color:var(--text-secondary);">Read real reviews from candidates and share your own experiences.</p>
+    </div>
+
+    {% if request.user.is_candidate %}
+    <!-- Submit Review -->
+    <div class="card mb-6" style="background:linear-gradient(135deg,rgba(245,158,11,.08),rgba(16,185,129,.05)); border:1px solid rgba(245,158,11,.3);">
+      <h3 style="margin-bottom:16px;">Write a Review</h3>
+      <form method="POST" style="display:flex;flex-direction:column;gap:16px;">
+        {% csrf_token %}
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;">
+          <div class="form-group mb-0">
+            <label class="form-label">Company Name</label>
+            <input type="text" name="company_name" class="form-input" placeholder="e.g. Google, TechCorp" required>
+          </div>
+          <div class="form-group mb-0">
+            <label class="form-label">Rating</label>
+            <select name="rating" class="form-input" required>
+              <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
+              <option value="4">⭐⭐⭐⭐ (4/5)</option>
+              <option value="3">⭐⭐⭐ (3/5)</option>
+              <option value="2">⭐⭐ (2/5)</option>
+              <option value="1">⭐ (1/5)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group mb-0">
+          <label class="form-label">Your Review</label>
+          <textarea name="review_text" class="form-input" rows="4" placeholder="What was it like interviewing or working here?" required></textarea>
+        </div>
+        <div>
+          <button type="submit" class="btn btn-primary">Submit Review</button>
+        </div>
+      </form>
+    </div>
+    {% endif %}
+
+    <!-- Reviews List -->
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      {% for review in reviews %}
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+          <div>
+            <h3 style="font-size:1.1rem;margin-bottom:4px;">{{ review.company_name }}</h3>
+            <div style="font-size:.8rem;color:var(--text-muted);">
+              By {{ review.candidate.first_name|default:"Anonymous Candidate" }} · {{ review.created_at|date:"d M Y" }}
+            </div>
+          </div>
+          <div style="font-size:1.1rem;letter-spacing:2px;" title="{{ review.rating }} Stars">
+            {% for i in "12345" %}
+              {% if forloop.counter <= review.rating %}⭐{% else %}<span style="opacity:.3">⭐</span>{% endif %}
+            {% endfor %}
+          </div>
+        </div>
+        <p style="font-size:.9rem;color:var(--text-secondary);line-height:1.6;">
+          {{ review.review_text|linebreaksbr }}
+        </p>
+      </div>
+      {% empty %}
+      <div class="card empty-state">
+        <div class="empty-icon">📝</div>
+        <h3>No reviews yet</h3>
+        <p>Be the first to share your experience!</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

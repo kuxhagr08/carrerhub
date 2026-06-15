@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Notifications — CareerHub{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="container" style="max-width:600px;">
+    <div class="page-header" style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <h1>🔔 Notifications</h1>
+        <p style="color:var(--text-secondary);">Stay updated on your application status and interviews.</p>
+      </div>
+      {% if notifications %}
+      <button id="mark-read-btn" class="btn btn-ghost btn-sm">Mark All as Read</button>
+      {% endif %}
+    </div>
+
+    {% if notifications %}
+    <div style="display:flex;flex-direction:column;gap:12px;" id="notifications-list">
+      {% for notif in notifications %}
+      <div class="card" style="padding:16px;display:flex;gap:16px;align-items:flex-start;{% if not notif.is_read %}border-left:4px solid var(--primary);background:linear-gradient(135deg,rgba(79,142,247,.08),rgba(124,58,237,.06));{% endif %}">
+        <div style="font-size:1.5rem;">
+          {% if 'interview' in notif.message|lower %}📅{% elif 'status' in notif.message|lower %}🔄{% else %}💬{% endif %}
+        </div>
+        <div style="flex:1;">
+          <div style="font-size:.95rem;color:var(--text-primary);margin-bottom:4px;{% if not notif.is_read %}font-weight:600;{% endif %}">{{ notif.message }}</div>
+          <div style="font-size:.75rem;color:var(--text-muted);">{{ notif.created_at|timesince }} ago</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="card empty-state">
+      <div class="empty-icon">🔕</div>
+      <h3>All caught up!</h3>
+      <p>You have no notifications right now.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const btn = document.getElementById('mark-read-btn');
+    if (btn) {
+      btn.addEventListener('click', async () => {
+        try {
+          const csrfToken = document.cookie.match(/csrftoken=([^;]+)/)?.[1] || '';
+          const res = await fetch("{% url 'notifications' %}", {
+            method: 'POST',
+            headers: {'X-CSRFToken': csrfToken}
+          });
+          if (res.ok) {
+            location.reload();
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Recruiter Profile — CareerHub{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="container" style="max-width:720px;">
+    <div class="page-header">
+      <h1>🏢 Set Up Company Profile</h1>
+      <p style="color:var(--text-secondary);">Tell candidates about your company to attract top talent.</p>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <!-- Personal -->
+      <div class="card mb-6">
+        <div class="card-header"><h3>👤 Your Information</h3></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div class="form-group">
+            <label class="form-label">First Name</label>{{ user_form.first_name }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name</label>{{ user_form.last_name }}
+          </div>
+        </div>
+        <div class="form-group"><label class="form-label">Email</label>{{ user_form.email }}</div>
+        <div class="form-group"><label class="form-label">Phone</label>{{ user_form.phone }}</div>
+        <div class="form-group">
+          <label class="form-label">Profile Picture</label>{{ user_form.profile_pic }}
+        </div>
+      </div>
+
+      <!-- Company -->
+      <div class="card mb-6">
+        <div class="card-header"><h3>🏢 Company Details</h3></div>
+        <div class="form-group"><label class="form-label">Company Name *</label>{{ form.company_name }}{% if form.company_name.errors %}<div class="form-error">{{ form.company_name.errors.0 }}</div>{% endif %}</div>
+        <div class="form-group"><label class="form-label">Company Logo</label>{{ form.company_logo }}{% if form.instance.company_logo %}<img src="{{ form.instance.company_logo.url }}" style="height:48px;margin-top:8px;border-radius:8px;">{% endif %}</div>
+        <div class="form-group"><label class="form-label">Company Website</label>{{ form.company_website }}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div class="form-group"><label class="form-label">Industry</label>{{ form.industry }}</div>
+          <div class="form-group"><label class="form-label">Company Size</label>{{ form.company_size }}</div>
+        </div>
+        <div class="form-group"><label class="form-label">Location</label>{{ form.location }}</div>
+        <div class="form-group"><label class="form-label">About Company</label>{{ form.company_description }}</div>
+      </div>
+
+      <div style="display:flex;gap:12px;">
+        <button type="submit" class="btn btn-primary btn-lg">💾 Save Profile</button>
+        <a href="{% url 'dashboard' %}" class="btn btn-ghost btn-lg">Skip for now</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,252 @@
+{% extends 'base.html' %}
+{% block title %}Recruiter Dashboard — CareerHub{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+  <div class="dashboard-inner">
+    <div class="dashboard-header">
+      <h1>🏢 Recruiter Dashboard</h1>
+      <p style="color:var(--text-secondary);">
+        {% if profile %}{{ profile.company_name }}{% else %}{{ user.get_full_name|default:user.username }}{% endif %}
+         — Manage your job postings and applications.
+      </p>
+    </div>
+
+    <div class="dashboard-grid">
+      <!-- Sidebar -->
+      <div class="sidebar">
+        <div class="sidebar-user">
+          <div class="sidebar-avatar">
+            {% if profile and profile.company_logo %}
+              <img src="{{ profile.company_logo.url }}" alt="{{ profile.company_name }}" style="object-fit:contain;background:white;border-radius:50%;padding:4px;">
+            {% elif user.profile_pic %}
+              <img src="{{ user.profile_pic.url }}" alt="{{ user.username }}">
+            {% else %}
+              🏢
+            {% endif %}
+          </div>
+          <div class="sidebar-name">{% if profile %}{{ profile.company_name }}{% else %}{{ user.username }}{% endif %}</div>
+          <div class="sidebar-role">Recruiter</div>
+          {% if profile and profile.industry %}<div style="font-size:.75rem;color:var(--text-muted);margin-top:6px;">{{ profile.industry }}</div>{% endif %}
+          {% if profile and profile.location %}<div style="font-size:.75rem;color:var(--text-muted);">📍 {{ profile.location }}</div>{% endif %}
+        </div>
+        <nav class="sidebar-nav">
+          <a href="{% url 'recruiter_dashboard' %}" class="sidebar-link active">
+            <span class="link-icon">📊</span> Dashboard
+          </a>
+          <a href="{% url 'post_job' %}" class="sidebar-link">
+            <span class="link-icon">➕</span> Post New Job
+          </a>
+          <a href="{% url 'manage_jobs' %}" class="sidebar-link">
+            <span class="link-icon">🗂️</span> Manage Jobs
+            {% if stats.total_jobs %}<span class="badge badge-primary" style="margin-left:auto;">{{ stats.total_jobs }}</span>{% endif %}
+          </a>
+          <a href="{% url 'suggested_candidates' %}" class="sidebar-link">
+            <span class="link-icon">🔍</span> Talent Search
+          </a>
+          <a href="{% url 'setup_profile' %}" class="sidebar-link">
+            <span class="link-icon">🏢</span> Company Profile
+          </a>
+          <div class="divider"></div>
+          <a href="{% url 'logout' %}" class="sidebar-link" style="color:var(--danger);">
+            <span class="link-icon">🚪</span> Logout
+          </a>
+        </nav>
+      </div>
+
+      <!-- Main -->
+      <div class="main-content">
+
+        <!-- Stats -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-number" data-count="{{ stats.total_jobs }}">{{ stats.total_jobs }}</div>
+            <div class="stat-label">Total Jobs</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" data-count="{{ stats.active_jobs }}" style="background:linear-gradient(135deg,var(--success),#059669);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">{{ stats.active_jobs }}</div>
+            <div class="stat-label">Active Jobs</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" data-count="{{ stats.total_applications }}">{{ stats.total_applications }}</div>
+            <div class="stat-label">Applications</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" data-count="{{ stats.pending }}">{{ stats.pending }}</div>
+            <div class="stat-label">Pending Review</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" data-count="{{ stats.shortlisted }}" style="background:linear-gradient(135deg,var(--accent),#0284c7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">{{ stats.shortlisted }}</div>
+            <div class="stat-label">Shortlisted</div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <a href="{% url 'post_job' %}" class="card" style="text-align:center;cursor:pointer;background:linear-gradient(135deg,rgba(79,142,247,.12),rgba(124,58,237,.08));">
+            <div style="font-size:2rem;margin-bottom:8px;">➕</div>
+            <h3 style="font-size:1rem;">Post New Job</h3>
+            <p style="color:var(--text-muted);font-size:.8rem;margin-top:4px;">Reach thousands of candidates</p>
+          </a>
+          <a href="{% url 'manage_jobs' %}" class="card" style="text-align:center;cursor:pointer;">
+            <div style="font-size:2rem;margin-bottom:8px;">🗂️</div>
+            <h3 style="font-size:1rem;">Manage Jobs</h3>
+            <p style="color:var(--text-muted);font-size:.8rem;margin-top:4px;">{{ stats.active_jobs }} active listing{{ stats.active_jobs|pluralize }}</p>
+          </a>
+        </div>
+
+        <!-- Hiring Funnel Analytics (Chart.js) -->
+        <div class="card" style="margin-top:20px;margin-bottom:20px;">
+          <div class="card-header">
+            <h3>📊 Hiring Funnel Analytics</h3>
+          </div>
+          <div style="height:250px;width:100%;display:flex;justify-content:center;">
+            <canvas id="hiringFunnelChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Recent Jobs -->
+        <div class="card">
+          <div class="card-header">
+            <h3>📋 Recent Job Postings</h3>
+            <a href="{% url 'manage_jobs' %}" class="btn btn-ghost btn-sm">View All</a>
+          </div>
+          {% if jobs %}
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Job Title</th>
+                  <th>Type</th>
+                  <th>Applications</th>
+                  <th>Status</th>
+                  <th>Deadline</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for job in jobs %}
+                <tr>
+                  <td style="font-weight:600;">
+                    <a href="{% url 'job_detail' job.pk %}" style="color:var(--primary);">{{ job.title }}</a>
+                  </td>
+                  <td><span class="badge badge-primary">{{ job.get_job_type_display }}</span></td>
+                  <td>
+                    <a href="{% url 'job_applications' job.pk %}" style="color:var(--primary);font-weight:600;">
+                      {{ job.applications_count }}
+                    </a>
+                  </td>
+                  <td>
+                    <span class="badge {% if job.is_active %}badge-success{% else %}badge-muted{% endif %}">
+                      {% if job.is_active %}Active{% else %}Inactive{% endif %}
+                    </span>
+                  </td>
+                  <td style="color:var(--text-muted);font-size:.8rem;">{{ job.deadline }}</td>
+                  <td>
+                    <div style="display:flex;gap:6px;">
+                      <a href="{% url 'job_applications' job.pk %}" class="btn btn-ghost btn-sm">👥</a>
+                      <a href="{% url 'edit_job' job.pk %}" class="btn btn-ghost btn-sm">✏️</a>
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="empty-state" style="padding:40px 20px;">
+            <div class="empty-icon">📭</div>
+            <h3>No Jobs Posted Yet</h3>
+            <p>Start attracting top talent by posting your first job!</p>
+            <a href="{% url 'post_job' %}" class="btn btn-primary">Post First Job →</a>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Recent Applications -->
+        {% if recent_applications %}
+        <div class="card">
+          <div class="card-header">
+            <h3>📨 Recent Applications</h3>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            {% for app in recent_applications %}
+            <div style="display:flex;gap:12px;align-items:center;padding:12px;background:var(--bg-dark);border:1px solid var(--border);border-radius:10px;">
+              <div class="sidebar-avatar" style="width:40px;height:40px;font-size:1rem;">
+                {% if app.applicant.profile_pic %}
+                  <img src="{{ app.applicant.profile_pic.url }}" alt="{{ app.applicant.username }}" style="border-radius:50%;">
+                {% else %}
+                  {{ app.applicant.first_name|first|upper|default:app.applicant.username|first|upper }}
+                {% endif %}
+              </div>
+              <div style="flex:1;">
+                <div style="font-weight:600;font-size:.875rem;">{{ app.applicant.get_full_name|default:app.applicant.username }}</div>
+                <div style="color:var(--text-muted);font-size:.75rem;">Applied for {{ app.job.title }}</div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <span class="badge status-{{ app.status }}">{{ app.get_status_display }}</span>
+                <a href="{% url 'update_application' app.pk %}" class="btn btn-ghost btn-sm">Review</a>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+      </div>
+    </div>
+    </div>
+  </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    const ctx = document.getElementById('hiringFunnelChart');
+    if (ctx) {
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Total Applied', 'Pending Review', 'Shortlisted', 'Hired (Accepted)'],
+          datasets: [{
+            label: 'Candidates',
+            data: [
+              {{ stats.total_applications }},
+              {{ stats.pending }},
+              {{ stats.shortlisted }},
+              {{ stats.accepted }}
+            ],
+            backgroundColor: [
+              'rgba(79, 142, 247, 0.6)',
+              'rgba(245, 158, 11, 0.6)',
+              'rgba(124, 58, 237, 0.6)',
+              'rgba(16, 185, 129, 0.6)'
+            ],
+            borderColor: [
+              'rgb(79, 142, 247)',
+              'rgb(245, 158, 11)',
+              'rgb(124, 58, 237)',
+              'rgb(16, 185, 129)'
+            ],
+            borderWidth: 1,
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          indexAxis: 'y', // Makes it horizontal
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' } },
+            y: { grid: { display: false } }
+          }
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

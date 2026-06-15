@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Login — CareerHub{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-bg"></div>
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-logo">💼</div>
+      <h2>Welcome Back!</h2>
+      <p>Log in to your CareerHub account</p>
+    </div>
+
+    <form method="POST" novalidate>
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label class="form-label" for="{{ form.username.id_for_label }}">Username</label>
+        {{ form.username }}
+        {% if form.username.errors %}<div class="form-error">{{ form.username.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="{{ form.password.id_for_label }}">Password</label>
+        {{ form.password }}
+        {% if form.password.errors %}<div class="form-error">{{ form.password.errors.0 }}</div>{% endif %}
+      </div>
+
+      {% if form.non_field_errors %}
+        {% for error in form.non_field_errors %}
+          <div class="alert alert-error">❌ {{ error }}</div>
+        {% endfor %}
+      {% endif %}
+
+      <button type="submit" class="btn btn-primary w-full" style="margin-top:8px;">Log In →</button>
+    </form>
+
+    <!-- Demo Quick Login -->
+    <div style="margin-top:20px;padding:16px;background:rgba(79,142,247,0.06);border:1px solid rgba(79,142,247,0.15);border-radius:10px;">
+      <div style="font-size:.75rem;color:var(--text-muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em;font-weight:600;">Quick Demo Access</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button onclick="fillDemo('admin','admin123')" class="btn btn-ghost btn-sm" style="justify-content:flex-start;">
+          🔑 Admin Login
+        </button>
+        <button onclick="fillDemo('recruiter1','pass1234')" class="btn btn-ghost btn-sm" style="justify-content:flex-start;">
+          🏢 Recruiter Demo
+        </button>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:20px;color:var(--text-muted);font-size:.875rem;">
+      Don't have an account? <a href="{% url 'register' %}" style="color:var(--primary);font-weight:600;">Sign Up Free</a>
+    </div>
+  </div>
+</div>
+
+<script>
+function fillDemo(user, pass) {
+  document.getElementById('id_username').value = user;
+  document.getElementById('id_password').value = pass;
+}
+</script>
+{% endblock %}

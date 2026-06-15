@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block title %}Complete Your Profile — CareerHub{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="container" style="max-width:720px;">
+    <div class="page-header">
+      <h1>🎓 Set Up Candidate Profile</h1>
+      <p style="color:var(--text-secondary);">Complete your profile to attract recruiters and apply for jobs easily.</p>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <!-- Personal Info -->
+      <div class="card mb-6">
+        <div class="card-header">
+          <h3>👤 Personal Information</h3>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div class="form-group">
+            <label class="form-label">First Name</label>
+            {{ user_form.first_name }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name</label>
+            {{ user_form.last_name }}
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          {{ user_form.email }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone</label>
+          {{ user_form.phone }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Bio / Summary</label>
+          {{ user_form.bio }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Profile Picture</label>
+          {{ user_form.profile_pic }}
+          {% if request.user.profile_pic %}
+            <img id="pic-preview" src="{{ request.user.profile_pic.url }}" style="width:60px;height:60px;border-radius:50%;object-fit:cover;margin-top:8px;border:2px solid var(--primary);">
+          {% else %}
+            <img id="pic-preview" style="display:none;width:60px;height:60px;border-radius:50%;object-fit:cover;margin-top:8px;">
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Professional Info -->
+      <div class="card mb-6">
+        <div class="card-header">
+          <h3>💼 Professional Details</h3>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Skills</label>
+          {{ form.skills }}
+          <div class="text-xs text-muted mt-4">Enter skills separated by commas. Press Enter after each skill.</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Location</label>
+          {{ form.location }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Education</label>
+          {{ form.education }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Work Experience</label>
+          {{ form.experience }}
+        </div>
+      </div>
+
+      <!-- Links & Resume -->
+      <div class="card mb-6">
+        <div class="card-header">
+          <h3>🔗 Links & Resume</h3>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Portfolio URL</label>
+          {{ form.portfolio_url }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">LinkedIn Profile</label>
+          {{ form.linkedin }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">GitHub Profile</label>
+          {{ form.github }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Resume (PDF)</label>
+          {{ form.resume }}
+          {% if form.instance.resume %}
+            <div class="mt-4 text-sm" style="color:var(--success);">✅ Resume uploaded: <a href="{{ form.instance.resume.url }}" target="_blank" style="color:var(--primary);">View current resume</a></div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;">
+        <button type="submit" class="btn btn-primary btn-lg">💾 Save Profile</button>
+        <a href="{% url 'dashboard' %}" class="btn btn-ghost btn-lg">Skip for now</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

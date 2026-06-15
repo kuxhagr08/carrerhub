@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Job Collections — CareerHub{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="container" style="max-width:800px;">
+    <div class="page-header">
+      <h1>🗂️ Job Collections</h1>
+      <p style="color:var(--text-secondary);">Organize and save jobs into custom collections.</p>
+    </div>
+
+    <!-- Create Collection -->
+    <div class="card mb-6" style="background:linear-gradient(135deg,rgba(79,142,247,.08),rgba(124,58,237,.06)); border:1px solid rgba(79,142,247,.3);">
+      <h3 style="margin-bottom:12px;">Create New Collection</h3>
+      <form method="POST" style="display:flex;gap:12px;">
+        {% csrf_token %}
+        <input type="text" name="name" class="form-input" placeholder="e.g. Remote Engineering Roles" style="flex:1;" required>
+        <button type="submit" class="btn btn-primary">Create</button>
+      </form>
+    </div>
+
+    <!-- Collections List -->
+    <h3 style="margin-bottom:16px;">Your Collections</h3>
+    {% if collections %}
+    <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(300px,1fr));gap:20px;">
+      {% for col in collections %}
+      <div class="card">
+        <h3 style="margin-bottom:4px;font-size:1.1rem;">{{ col.name }}</h3>
+        <div style="font-size:.85rem;color:var(--text-muted);margin-bottom:16px;">
+          {{ col.jobs.count }} job{{ col.jobs.count|pluralize }} saved
+        </div>
+        
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          {% for job in col.jobs.all|slice:":3" %}
+          <div style="display:flex;gap:10px;align-items:center;">
+            <div class="sidebar-avatar" style="width:32px;height:32px;font-size:.8rem;">
+              {% if job.company_logo %}
+                <img src="{{ job.company_logo.url }}" alt="{{ job.company_name }}" style="border-radius:50%;object-fit:cover;width:100%;height:100%;">
+              {% else %}
+                {{ job.company_name|first|upper }}
+              {% endif %}
+            </div>
+            <div style="flex:1;min-width:0;">
+              <a href="{% url 'job_detail' job.pk %}" style="font-weight:600;font-size:.85rem;color:var(--primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;">{{ job.title }}</a>
+              <div style="font-size:.75rem;color:var(--text-muted);">{{ job.company_name }}</div>
+            </div>
+          </div>
+          {% endfor %}
+          {% if col.jobs.count > 3 %}
+          <div style="font-size:.8rem;color:var(--text-muted);text-align:center;">+{{ col.jobs.count|add:"-3" }} more jobs</div>
+          {% endif %}
+          {% if col.jobs.count == 0 %}
+          <div style="font-size:.85rem;color:var(--text-secondary);text-align:center;padding:12px 0;">No jobs added yet.</div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="card empty-state">
+      <div class="empty-icon">📂</div>
+      <h3>No collections</h3>
+      <p>Create a collection above to start organizing jobs you're interested in.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

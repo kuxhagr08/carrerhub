@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Apply — {{ job.title }} — CareerHub{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="container" style="max-width:640px;">
+    <div class="breadcrumb">
+      <a href="{% url 'job_list' %}">Jobs</a>
+      <span class="sep">›</span>
+      <a href="{% url 'job_detail' job.pk %}">{{ job.title }}</a>
+      <span class="sep">›</span>
+      <span>Apply</span>
+    </div>
+
+    <!-- Job Summary -->
+    <div class="card mb-6" style="background:linear-gradient(135deg,rgba(79,142,247,.08),rgba(124,58,237,.06));">
+      <div style="display:flex;gap:14px;align-items:center;">
+        <div class="company-logo" style="width:52px;height:52px;">
+          {% if job.company_logo %}
+            <img src="{{ job.company_logo.url }}" alt="{{ job.company_name }}">
+          {% else %}
+            {{ job.company_name|first|upper }}
+          {% endif %}
+        </div>
+        <div>
+          <h3 style="margin-bottom:4px;">{{ job.title }}</h3>
+          <div style="color:var(--text-secondary);font-size:.875rem;">{{ job.company_name }} · {{ job.location }} · {{ job.get_job_type_display }}</div>
+          <div class="salary" style="margin-top:4px;font-size:.85rem;">{{ job.get_salary_display }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Application Form -->
+    <div class="card">
+      <h2 style="margin-bottom:8px;">📝 Submit Application</h2>
+      <p style="color:var(--text-secondary);font-size:.875rem;margin-bottom:24px;">Fill in the details below. Make sure your cover letter stands out!</p>
+
+      <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="form-group">
+          <label class="form-label">Cover Letter</label>
+          {{ form.cover_letter }}
+          <div class="text-xs text-muted mt-4">Tell the employer why you're perfect for this role. Minimum 100 characters recommended.</div>
+          {% if form.cover_letter.errors %}<div class="form-error">{{ form.cover_letter.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Resume (Optional)</label>
+          {{ form.resume }}
+          {% with request.user.candidate_profile as profile %}
+            {% if profile.resume %}
+              <div class="mt-4" style="display:flex;align-items:center;gap:8px;color:var(--text-muted);font-size:.8rem;">
+                📄 Profile resume will be used if none uploaded.
+                <a href="{{ profile.resume.url }}" target="_blank" style="color:var(--primary);">View Profile Resume</a>
+              </div>
+            {% endif %}
+          {% endwith %}
+          {% if form.resume.errors %}<div class="form-error">{{ form.resume.errors.0 }}</div>{% endif %}
+        </div>
+
+        {% if job.custom_questions %}
+        <div class="divider"></div>
+        <h3 style="margin-bottom:16px;">🔍 Additional Screening Questions</h3>
+        {% for question in job.custom_questions %}
+        <div class="form-group">
+          <label class="form-label">{{ question }} *</label>
+          <input type="text" name="custom_question_{{ forloop.counter0 }}" class="form-input" required>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <div style="display:flex;gap:12px;margin-top:24px;">
+          <button type="submit" class="btn btn-primary btn-lg" style="flex:1;">🚀 Submit Application</button>
+          <a href="{% url 'job_detail' job.pk %}" class="btn btn-ghost btn-lg">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Manage Jobs — CareerHub{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="container">
+    <div class="page-header flex-between" style="flex-wrap:wrap;gap:16px;">
+      <div>
+        <h1>🗂️ Manage Job Postings</h1>
+        <p style="color:var(--text-secondary);">{{ jobs.count }} job{{ jobs.count|pluralize }} posted</p>
+      </div>
+      <a href="{% url 'post_job' %}" class="btn btn-primary">➕ Post New Job</a>
+    </div>
+
+    {% if jobs %}
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Job Title</th>
+              <th>Type</th>
+              <th>Location</th>
+              <th>Vacancies</th>
+              <th>Applications</th>
+              <th>Deadline</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for job in jobs %}
+            <tr>
+              <td>
+                <div style="font-weight:600;">{{ job.title }}</div>
+                <div style="font-size:.75rem;color:var(--text-muted);">Posted {{ job.created_at|date:"d M Y" }}</div>
+              </td>
+              <td><span class="badge badge-primary">{{ job.get_job_type_display }}</span></td>
+              <td style="color:var(--text-secondary);font-size:.875rem;">{{ job.location }}</td>
+              <td style="text-align:center;">{{ job.vacancies }}</td>
+              <td style="text-align:center;">
+                <a href="{% url 'job_applications' job.pk %}" style="color:var(--primary);font-weight:700;font-size:1.1rem;">
+                  {{ job.applications_count }}
+                </a>
+              </td>
+              <td style="color:{% if job.is_expired %}var(--danger){% else %}var(--text-secondary){% endif %};font-size:.8rem;">
+                {{ job.deadline }}{% if job.is_expired %} ⚠️{% endif %}
+              </td>
+              <td>
+                <form method="POST" action="{% url 'toggle_job_status' job.pk %}" style="display:inline;">
+                  {% csrf_token %}
+                  <button type="submit" class="badge {% if job.is_active %}badge-success{% else %}badge-muted{% endif %}" style="border:none;cursor:pointer;font-size:.75rem;">
+                    {% if job.is_active %}● Active{% else %}○ Inactive{% endif %}
+                  </button>
+                </form>
+              </td>
+              <td>
+                <div style="display:flex;gap:6px;">
+                  <a href="{% url 'job_detail' job.pk %}" class="btn btn-ghost btn-sm" title="Preview">👁️</a>
+                  <a href="{% url 'job_applications' job.pk %}" class="btn btn-ghost btn-sm" title="Applications">👥</a>
+                  <a href="{% url 'edit_job' job.pk %}" class="btn btn-ghost btn-sm" title="Edit">✏️</a>
+                  <a href="{% url 'delete_job' job.pk %}" class="btn btn-ghost btn-sm" title="Delete" style="color:var(--danger);" data-confirm="Delete '{{ job.title }}'? This cannot be undone.">🗑️</a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% else %}
+    <div class="card empty-state">
+      <div class="empty-icon">📭</div>
+      <h3>No Jobs Posted Yet</h3>
+      <p>Start attracting talent by posting your first job listing!</p>
+      <a href="{% url 'post_job' %}" class="btn btn-primary">➕ Post First Job</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

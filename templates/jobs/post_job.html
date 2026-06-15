@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block title %}{% if edit %}Edit Job{% else %}Post a Job{% endif %} — CareerHub{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="container" style="max-width:760px;">
+    <div class="page-header">
+      <h1>{% if edit %}✏️ Edit Job Posting{% else %}📝 Post a New Job{% endif %}</h1>
+      <p style="color:var(--text-secondary);">{% if edit %}Update your job listing details.{% else %}Reach thousands of qualified candidates today.{% endif %}</p>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <!-- Basic Info -->
+      <div class="card mb-6">
+        <div class="card-header"><h3>📋 Job Information</h3></div>
+        <div class="form-group">
+          <label class="form-label">Job Title *</label>
+          {{ form.title }}{% if form.title.errors %}<div class="form-error">{{ form.title.errors.0 }}</div>{% endif %}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div class="form-group">
+            <label class="form-label">Company Name *</label>
+            {{ form.company_name }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Company Logo</label>
+            {{ form.company_logo }}
+            {% if form.instance.company_logo %}
+              <img src="{{ form.instance.company_logo.url }}" style="height:40px;margin-top:8px;border-radius:6px;">
+            {% endif %}
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div class="form-group">
+            <label class="form-label">Job Type *</label>
+            {{ form.job_type }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Experience Level *</label>
+            {{ form.experience }}
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div class="form-group">
+            <label class="form-label">Location *</label>
+            {{ form.location }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            {{ form.category }}
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Skills Required</label>
+          {{ form.skills_required }}
+          <div class="text-xs text-muted mt-4">Comma-separated: e.g. Python, Django, REST APIs</div>
+        </div>
+      </div>
+
+      <!-- Salary & Logistics -->
+      <div class="card mb-6">
+        <div class="card-header"><h3>💰 Compensation & Details</h3></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div class="form-group">
+            <label class="form-label">Min Salary (₹/month)</label>
+            {{ form.salary_min }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Max Salary (₹/month)</label>
+            {{ form.salary_max }}
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div class="form-group">
+            <label class="form-label">Number of Vacancies</label>
+            {{ form.vacancies }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Application Deadline *</label>
+            {{ form.deadline }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="card mb-6">
+        <div class="card-header"><h3>📄 Job Details</h3></div>
+        <div class="form-group">
+          <label class="form-label">Job Description *</label>
+          {{ form.description }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Requirements *</label>
+          {{ form.requirements }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Custom Screening Questions</label>
+          {{ form.custom_questions_text }}
+          <div class="text-xs text-muted mt-4">{{ form.custom_questions_text.help_text }}</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Benefits & Perks</label>
+          {{ form.benefits }}
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;">
+        <button type="submit" class="btn btn-primary btn-lg">
+          {% if edit %}💾 Update Job{% else %}🚀 Post Job{% endif %}
+        </button>
+        <a href="{% url 'manage_jobs' %}" class="btn btn-ghost btn-lg">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

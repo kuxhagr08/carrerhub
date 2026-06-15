@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}Applications for {{ job.title }} — CareerHub{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="{% url 'manage_jobs' %}">My Jobs</a>
+      <span class="sep">›</span>
+      <span>{{ job.title }}</span>
+    </div>
+
+    <div class="page-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
+      <div>
+        <h1>👥 Applications — {{ job.title }}</h1>
+        <p style="color:var(--text-secondary);">{{ applications.count }} application{{ applications.count|pluralize }} received · {{ job.company_name }} · {{ job.location }}</p>
+      </div>
+      <div>
+        <a href="{% url 'export_applications_csv' job.pk %}" class="btn btn-outline">📥 Export CSV</a>
+      </div>
+    </div>
+
+    {% if applications %}
+    <!-- Bulk Actions -->
+    <div style="background:var(--bg-dark);padding:12px;border-radius:10px;border:1px solid var(--border);margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+      <input type="checkbox" id="selectAllApps" style="width:18px;height:18px;cursor:pointer;">
+      <label for="selectAllApps" style="font-size:.85rem;font-weight:600;cursor:pointer;">Select All</label>
+      
+      <select id="bulkStatus" class="form-input" style="width:auto;padding:6px 12px;font-size:.85rem;">
+        <option value="">-- Change Status --</option>
+        {% for value, label in status_choices %}
+        <option value="{{ value }}">{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button id="applyBulkStatusBtn" class="btn btn-primary btn-sm" data-job-id="{{ job.pk }}">Apply to Selected</button>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:14px;" id="applicationsList">
+      {% for app in applications %}
+      <div class="card" style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;">
+        <input type="checkbox" class="app-checkbox" value="{{ app.pk }}" style="width:18px;height:18px;margin-top:16px;cursor:pointer;">
+        <div class="sidebar-avatar" style="width:50px;height:50px;flex-shrink:0;">
+          {% if app.applicant.profile_pic %}
+            <img src="{{ app.applicant.profile_pic.url }}" alt="{{ app.applicant.username }}" style="border-radius:50%;object-fit:cover;width:100%;height:100%;">
+          {% else %}
+            {{ app.applicant.first_name|first|upper|default:app.applicant.username|first|upper }}
+          {% endif %}
+        </div>
+
+        <div style="flex:1;min-width:220px;">
+          <h3 style="font-size:1rem;margin-bottom:4px;">
+            {{ app.applicant.get_full_name|default:app.applicant.username }}
+          </h3>
+          <div style="color:var(--text-muted);font-size:.8rem;margin-bottom:8px;">{{ app.applicant.email }}</div>
+
+          {% if app.applicant.candidate_profile %}
+            {% with app.applicant.candidate_profile as cp %}
+              {% if cp.skills %}
+              <div class="job-skills" style="margin-bottom:8px;">
+                {% for skill in cp.get_skills_list|slice:":5" %}
+                  <span class="skill-tag">{{ skill }}</span>
+                {% endfor %}
+              </div>
+              {% endif %}
+              {% if cp.location %}<div class="text-xs text-muted">📍 {{ cp.location }}</div>{% endif %}
+            {% endwith %}
+          {% endif %}
+
+          {% if app.cover_letter %}
+          <div style="margin-top:10px;padding:10px;background:var(--bg-dark);border-radius:8px;border:1px solid var(--border);">
+            <div style="font-size:.7rem;color:var(--text-muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em;">Cover Letter</div>
+            <p style="font-size:.825rem;color:var(--text-secondary);line-height:1.6;">{{ app.cover_letter|truncatechars:200 }}</p>
+          </div>
+          {% endif %}
+
+          {% if app.custom_answers %}
+          <div style="margin-top:10px;padding:10px;background:linear-gradient(135deg,rgba(79,142,247,.05),rgba(124,58,237,.03));border-radius:8px;border:1px solid rgba(79,142,247,.2);">
+            <div style="font-size:.7rem;color:var(--text-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em;">Screening Answers</div>
+            {% for answer in app.custom_answers %}
+            <div style="margin-bottom:8px;">
+              <div style="font-size:.8rem;font-weight:600;">Q: {{ answer.question }}</div>
+              <div style="font-size:.8rem;color:var(--text-secondary);">A: {{ answer.answer }}</div>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          <div class="text-xs text-muted" style="margin-top:8px;">Applied {{ app.applied_at|date:"d M Y, H:i" }}</div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end;min-width:160px;">
+          <span class="badge status-{{ app.status }}" style="font-size:.85rem;padding:7px 14px;">{{ app.get_status_display }}</span>
+          {% if app.resume %}
+            <a href="{{ app.resume.url }}" target="_blank" class="btn btn-ghost btn-sm">📄 View Resume</a>
+          {% endif %}
+          {% if app.applicant.candidate_profile.portfolio_url %}
+            <a href="{{ app.applicant.candidate_profile.portfolio_url }}" target="_blank" class="btn btn-ghost btn-sm">🌐 Portfolio</a>
+          {% endif %}
+          <a href="{% url 'update_application' app.pk %}" class="btn btn-primary btn-sm">Update Status</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="card empty-state">
+      <div class="empty-icon">📭</div>
+      <h3>No Applications Yet</h3>
+      <p>Share your job posting to attract more candidates!</p>
+      <a href="{% url 'job_detail' job.pk %}" class="btn btn-ghost">View Job Posting</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

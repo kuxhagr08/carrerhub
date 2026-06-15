@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Update Application Status — CareerHub{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="container" style="max-width:560px;">
+    <h1 style="margin-bottom:8px;">📋 Update Application Status</h1>
+    <p style="color:var(--text-secondary);margin-bottom:28px;">Review and update the status for this candidate.</p>
+
+    <!-- Candidate Summary -->
+    <div class="card mb-6" style="background:linear-gradient(135deg,rgba(79,142,247,.08),rgba(124,58,237,.06));">
+      <div style="display:flex;gap:14px;align-items:center;">
+        <div class="sidebar-avatar" style="width:52px;height:52px;">
+          {{ application.applicant.first_name|first|upper|default:application.applicant.username|first|upper }}
+        </div>
+        <div>
+          <h3 style="margin-bottom:4px;">{{ application.applicant.get_full_name|default:application.applicant.username }}</h3>
+          <div style="color:var(--text-muted);font-size:.875rem;">{{ application.applicant.email }}</div>
+          <div style="color:var(--text-muted);font-size:.8rem;margin-top:4px;">
+            Applied for: <strong style="color:var(--text-primary);">{{ application.job.title }}</strong>
+          </div>
+        </div>
+      </div>
+      {% if application.cover_letter %}
+      <div style="margin-top:16px;padding:12px;background:var(--bg-dark);border-radius:10px;">
+        <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);margin-bottom:6px;">Cover Letter</div>
+        <p style="font-size:.875rem;color:var(--text-secondary);line-height:1.6;">{{ application.cover_letter }}</p>
+      </div>
+      {% endif %}
+      {% if application.resume %}
+      <div style="margin-top:10px;">
+        <a href="{{ application.resume.url }}" target="_blank" class="btn btn-ghost btn-sm">📄 Download Resume</a>
+      </div>
+      {% endif %}
+    </div>
+
+    <form method="POST">
+      {% csrf_token %}
+      <div class="card">
+        <div class="form-group">
+          <label class="form-label">Application Status</label>
+          {{ form.status }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Internal Notes (Not visible to candidate)</label>
+          {{ form.recruiter_notes }}
+        </div>
+
+        <!-- Interview Scheduling Block -->
+        <div id="interview-fields" style="display:none; padding:16px; background:linear-gradient(135deg,rgba(124,58,237,.08),rgba(16,185,129,.05)); border:1px solid rgba(124,58,237,.3); border-radius:8px; margin-bottom:20px;">
+          <h3 style="margin-bottom:12px;color:var(--accent);">📅 Schedule Interview</h3>
+          <p style="font-size:.8rem;color:var(--text-secondary);margin-bottom:12px;">Fill this out if you're shortlisting or accepting the candidate.</p>
+          <div class="form-group">
+            <label class="form-label">Scheduled Time</label>
+            {{ interview_form.scheduled_time }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Location or Link</label>
+            {{ interview_form.location_or_link }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Interview Notes</label>
+            {{ interview_form.notes }}
+          </div>
+        </div>
+
+        <script>
+          document.addEventListener("DOMContentLoaded", function() {
+            const statusSelect = document.getElementById("id_status");
+            const interviewFields = document.getElementById("interview-fields");
+
+            function toggleInterviewFields() {
+              if (statusSelect.value === "shortlisted" || statusSelect.value === "accepted") {
+                interviewFields.style.display = "block";
+              } else {
+                interviewFields.style.display = "none";
+              }
+            }
+
+            if (statusSelect) {
+              statusSelect.addEventListener("change", toggleInterviewFields);
+              toggleInterviewFields();
+            }
+          });
+        </script>
+        <div style="display:flex;gap:12px;">
+          <button type="submit" class="btn btn-primary btn-lg">💾 Update Status</button>
+          <a href="{% url 'job_applications' application.job.pk %}" class="btn btn-ghost btn-lg">← Back</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

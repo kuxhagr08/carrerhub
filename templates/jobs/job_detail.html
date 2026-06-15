@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ job.title }} at {{ job.company_name }} — CareerHub{% endblock %}
+{% block meta_description %}{{ job.title }} at {{ job.company_name }} — {{ job.location }} | {{ job.get_job_type_display }} | {{ job.get_salary_display }}{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="container">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <a href="{% url 'home' %}">Home</a>
+      <span class="sep">›</span>
+      <a href="{% url 'job_list' %}">Jobs</a>
+      <span class="sep">›</span>
+      <span>{{ job.title }}</span>
+    </div>
+
+    <!-- Job Hero -->
+    <div class="job-detail-hero">
+      <div class="job-detail-header">
+        <div class="job-detail-logo">
+          {% if job.company_logo %}
+            <img src="{{ job.company_logo.url }}" alt="{{ job.company_name }}" style="width:100%;height:100%;object-fit:cover;border-radius:16px;">
+          {% else %}
+            {{ job.company_name|first|upper }}
+          {% endif %}
+        </div>
+        <div class="job-detail-title">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <h1 style="margin:0;">{{ job.title }}</h1>
+            <button class="share-btn" data-share-job data-url="{{ request.build_absolute_uri }}">🔗 Share Job</button>
+          </div>
+          <div class="job-detail-company" style="margin-top:6px;">🏢 {{ job.company_name }}</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;">
+            <span class="badge badge-{% if job.job_type == 'remote' %}success{% elif job.job_type == 'internship' %}warning{% else %}primary{% endif %}">
+              {{ job.get_job_type_display }}
+            </span>
+            <span class="badge badge-secondary">{{ job.get_experience_display }}</span>
+            <span class="badge badge-success" style="font-size:.85rem;padding:6px 12px;">{{ job.get_salary_display }}</span>
+            <span class="deadline-badge" data-deadline="{{ days_remaining|default:'30' }}"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="job-detail-meta">
+        <div class="detail-meta-item">📍 {{ job.location }}</div>
+        <div class="detail-meta-item">📅 Deadline: {{ job.deadline }}</div>
+        <div class="detail-meta-item">👥 {{ job.vacancies }} opening{{ job.vacancies|pluralize }}</div>
+        <div class="detail-meta-item">📊 {{ job.applications_count }} applicant{{ job.applications_count|pluralize }}</div>
+        <div class="detail-meta-item">🕐 Posted {{ job.created_at|timesince }} ago</div>
+        {% if job.category %}
+        <div class="detail-meta-item">{{ job.category.icon }} {{ job.category.name }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Content Grid -->
+    <div class="job-content-grid">
+      <!-- Left: Details -->
+      <div>
+        <!-- Description -->
+        <div class="card mb-6">
+          <h3 style="margin-bottom:16px;">📋 Job Description</h3>
+          <div class="prose" style="color:var(--text-secondary);line-height:1.75;white-space:pre-line;">{{ job.description }}</div>
+        </div>
+
+        <!-- Requirements -->
+        <div class="card mb-6">
+          <h3 style="margin-bottom:16px;">✅ Requirements</h3>
+          <div class="prose" style="color:var(--text-secondary);line-height:1.75;white-space:pre-line;">{{ job.requirements }}</div>
+        </div>
+
+        <!-- Skills -->
+        <div class="card mb-6">
+          <h3 style="margin-bottom:16px;">🛠️ Skills Required</h3>
+          <div class="job-skills">
+            {% for skill in job.get_skills_list %}
+              <span class="skill-tag" style="padding:6px 14px;font-size:.85rem;">{{ skill }}</span>
+            {% endfor %}
+          </div>
+        </div>
+
+        {% if job.benefits %}
+        <div class="card mb-6">
+          <h3 style="margin-bottom:16px;">🎁 Benefits & Perks</h3>
+          <div class="prose" style="color:var(--text-secondary);line-height:1.75;white-space:pre-line;">{{ job.benefits }}</div>
+        </div>
+        {% endif %}
+
+        {% if skill_match is not None %}
+        <div class="card mb-6">
+          <h3 style="margin-bottom:16px;">🎯 Your Match</h3>
+          <div style="display:flex;justify-content:space-between;font-size:.9rem;font-weight:600;margin-bottom:6px;">
+            <span>Skill Match</span>
+            <span style="color:var(--{% if skill_match > 70 %}success{% elif skill_match > 40 %}warning{% else %}danger{% endif %});">{{ skill_match }}%</span>
+          </div>
+          <div class="skill-match-bar" style="height:8px;">
+            <div class="skill-match-fill" data-pct="{{ skill_match }}"></div>
+          </div>
+          <p style="color:var(--text-muted);font-size:.8rem;margin-top:10px;">
+            Based on the skills required vs skills on your profile.
+          </p>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Right: Apply Card -->
+      <div>
+        <div class="apply-card">
+          {% if user.is_authenticated and user.is_candidate %}
+            {% if has_applied %}
+              <div style="text-align:center;padding:10px 0;">
+                <div style="font-size:2rem;margin-bottom:10px;">✅</div>
+                <h3>Application Submitted!</h3>
+                <p style="color:var(--text-secondary);font-size:.875rem;margin:8px 0 16px;">Current Status:</p>
+                <span class="badge status-{{ application.status }}" style="font-size:.9rem;padding:8px 16px;">
+                  {{ application.get_status_display }}
+                </span>
+                <div style="margin-top:16px;font-size:.8rem;color:var(--text-muted);">
+                  Applied {{ application.applied_at|timesince }} ago
+                </div>
+                <a href="{% url 'my_applications' %}" class="btn btn-ghost w-full" style="margin-top:16px;">View All Applications</a>
+              </div>
+            {% elif job.is_expired %}
+              <div class="alert alert-warning">⏰ This job posting has expired.</div>
+            {% else %}
+              <h3 style="margin-bottom:6px;">Apply for This Job</h3>
+              <p style="color:var(--text-muted);font-size:.8rem;margin-bottom:20px;">Deadline: {{ job.deadline }}</p>
+              
+              <button class="btn btn-primary w-full btn-lg mb-4" 
+                data-quick-apply 
+                data-job-id="{{ job.pk }}"
+                data-job-title="{{ job.title }}"
+                data-job-company="{{ job.company_name }}">
+                ⚡ Quick Apply
+              </button>
+              
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <a href="{% url 'apply_job' job.pk %}" class="btn btn-outline" style="font-size:.85rem;">📝 Full Apply</a>
+                <button class="btn btn-ghost" data-save-job data-job-id="{{ job.pk }}" style="font-size:.85rem;">
+                  {% if is_saved %}<span class="badge-success badge" style="padding:4px 8px;">🔖 Saved</span>{% else %}🔖 Save{% endif %}
+                </button>
+              </div>
+
+              <!-- Save to Collection -->
+              {% if collections %}
+              <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px;">
+                <form action="{% url 'add_to_collection' job.pk %}" method="POST" style="display:flex;gap:8px;">
+                  {% csrf_token %}
+                  <select name="collection_id" class="form-input" style="padding:6px;font-size:.85rem;height:auto;" required>
+                    <option value="">Select Collection...</option>
+                    {% for col in collections %}
+                    <option value="{{ col.pk }}">{{ col.name }}</option>
+                    {% endfor %}
+                  </select>
+                  <button type="submit" class="btn btn-primary btn-sm">Add</button>
+                </form>
+              </div>
+              {% endif %}
+            {% endif %}
+          {% elif user.is_authenticated and user.is_recruiter %}
+            {% if job.posted_by == user %}
+              <h3 style="margin-bottom:16px;">Your Job Post</h3>
+              <a href="{% url 'job_applications' job.pk %}" class="btn btn-primary w-full">📋 View Applications ({{ job.applications_count }})</a>
+              <a href="{% url 'edit_job' job.pk %}" class="btn btn-ghost w-full" style="margin-top:8px;">✏️ Edit Job</a>
+            {% endif %}
+          {% else %}
+            <h3 style="margin-bottom:16px;">Interested in this role?</h3>
+            <a href="{% url 'register' %}" class="btn btn-primary w-full btn-lg">Sign Up to Apply</a>
+            <a href="{% url 'login' %}" class="btn btn-ghost w-full" style="margin-top:8px;">Already have an account?</a>
+          {% endif %}
+
+          <div class="divider"></div>
+          <div style="font-size:.8rem;color:var(--text-muted);">
+            <div style="margin-bottom:6px;">📍 {{ job.location }}</div>
+            <div style="margin-bottom:6px;">💰 {{ job.get_salary_display }}</div>
+            <div style="margin-bottom:6px;">⏰ {{ job.get_job_type_display }}</div>
+            <div>📅 Apply before {{ job.deadline }}</div>
+          </div>
+        </div>
+
+        {% if similar_jobs %}
+        <div class="card" style="margin-top:20px;">
+          <h4 style="margin-bottom:16px;">Similar Jobs</h4>
+          {% for j in similar_jobs %}
+          <a href="{% url 'job_detail' j.pk %}" style="display:block;padding:12px 0;border-bottom:1px solid var(--border);">
+            <div style="font-weight:600;font-size:.875rem;margin-bottom:2px;">{{ j.title }}</div>
+            <div style="color:var(--text-muted);font-size:.8rem;">{{ j.company_name }} · {{ j.location }}</div>
+          </a>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

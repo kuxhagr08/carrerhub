@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}My Applications — CareerHub{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="container">
+    <div class="page-header flex-between" style="flex-wrap:wrap;gap:16px;">
+      <div>
+        <h1>📋 My Applications</h1>
+        <p style="color:var(--text-secondary);">Track all your job applications in one place.</p>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;">
+        <form method="GET" action="{% url 'my_applications' %}" style="display:flex;align-items:center;">
+          <select name="status" class="form-input" style="padding:8px 12px;font-size:.85rem;" onchange="this.form.submit()">
+            <option value="">All Statuses</option>
+            {% for value, label in status_choices %}
+              <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </form>
+        <a href="{% url 'job_list' %}" class="btn btn-primary">Browse Jobs →</a>
+      </div>
+    </div>
+
+    {% if applications %}
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      {% for app in applications %}
+      <div class="card" style="flex-direction:row;display:flex;gap:20px;align-items:center;flex-wrap:wrap;">
+        <div class="company-logo">
+          {% if app.job.company_logo %}
+            <img src="{{ app.job.company_logo.url }}" alt="{{ app.job.company_name }}">
+          {% else %}
+            {{ app.job.company_name|first|upper }}
+          {% endif %}
+        </div>
+        <div style="flex:1;min-width:200px;">
+          <h3 style="margin-bottom:4px;font-size:1rem;">
+            <a href="{% url 'job_detail' app.job.pk %}" style="color:var(--primary);">{{ app.job.title }}</a>
+          </h3>
+          <div style="color:var(--text-secondary);font-size:.875rem;margin-bottom:6px;">
+            {{ app.job.company_name }} · {{ app.job.location }} · {{ app.job.get_job_type_display }}
+          </div>
+          <div class="text-xs text-muted">Applied {{ app.applied_at|date:"d M Y" }}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+          <span class="badge status-{{ app.status }}" style="font-size:.85rem;padding:6px 14px;">
+            {% if app.status == 'pending' %}⏳{% elif app.status == 'reviewed' %}👀{% elif app.status == 'shortlisted' %}⭐{% elif app.status == 'accepted' %}✅{% else %}❌{% endif %}
+            {{ app.get_status_display }}
+          </span>
+          <div class="salary" style="font-size:.8rem;">{{ app.job.get_salary_display }}</div>
+          {% if app.resume %}
+            <a href="{{ app.resume.url }}" target="_blank" class="btn btn-ghost btn-sm">📄 Resume</a>
+          {% endif %}
+        </div>
+
+        <!-- Timeline Feature (Feature 3) -->
+        <div class="app-timeline" style="width:100%;margin-top:10px;padding-top:20px;border-top:1px solid var(--border);">
+          <div class="timeline-step">
+            <div class="timeline-dot {% if app.status in 'pending,reviewed,shortlisted,accepted,rejected' %}done{% endif %}">✓</div>
+            <div class="timeline-label {% if app.status == 'pending' %}active-label{% endif %}">Applied</div>
+          </div>
+          <div class="timeline-step">
+            <div class="timeline-dot {% if app.status in 'reviewed,shortlisted,accepted,rejected' %}done{% elif app.status == 'pending' %}active{% endif %}">
+              {% if app.status in 'reviewed,shortlisted,accepted,rejected' %}✓{% else %}2{% endif %}
+            </div>
+            <div class="timeline-label {% if app.status == 'reviewed' %}active-label{% endif %}">Reviewed</div>
+          </div>
+          <div class="timeline-step">
+            <div class="timeline-dot {% if app.status in 'shortlisted,accepted' %}done{% elif app.status == 'reviewed' %}active{% elif app.status == 'rejected' %}rejected-dot{% endif %}">
+              {% if app.status in 'shortlisted,accepted' %}✓{% elif app.status == 'rejected' %}✕{% else %}3{% endif %}
+            </div>
+            <div class="timeline-label {% if app.status == 'shortlisted' %}active-label{% endif %}">Shortlisted</div>
+          </div>
+          <div class="timeline-step">
+            <div class="timeline-dot {% if app.status == 'accepted' %}done{% elif app.status == 'shortlisted' %}active{% elif app.status == 'rejected' %}rejected-dot{% endif %}">
+              {% if app.status == 'accepted' %}★{% elif app.status == 'rejected' %}✕{% else %}4{% endif %}
+            </div>
+            <div class="timeline-label {% if app.status == 'accepted' %}active-label{% endif %}">Final Result</div>
+          </div>
+        </div>
+        
+        <!-- Expected Response Time -->
+        {% if app.status == 'pending' %}
+        <div style="width:100%;text-align:center;font-size:.85rem;color:var(--text-muted);margin-top:10px;background:rgba(255,255,255,0.02);padding:8px;border-radius:8px;">
+          <span style="color:var(--warning);">🕒 Expected Response:</span> Usually within 3-7 days.
+        </div>
+        {% elif app.status == 'reviewed' %}
+        <div style="width:100%;text-align:center;font-size:.85rem;color:var(--text-muted);margin-top:10px;background:rgba(255,255,255,0.02);padding:8px;border-radius:8px;">
+          <span style="color:var(--success);">👁️ Employer viewed your application.</span> Expect an update soon!
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="card empty-state">
+      <div class="empty-icon">📭</div>
+      <h3>No Applications Yet</h3>
+      <p>You haven't applied to any jobs. Start exploring opportunities!</p>
+      <a href="{% url 'job_list' %}" class="btn btn-primary">Browse Jobs →</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

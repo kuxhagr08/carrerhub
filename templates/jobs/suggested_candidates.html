@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Suggested Candidates — CareerHub{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="container">
+    <div class="page-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
+      <div>
+        <h1>🔍 Talent Search</h1>
+        <p style="color:var(--text-secondary);">Find the best candidates based on your active job postings and search queries.</p>
+      </div>
+      <form method="GET" style="display:flex;gap:8px;">
+        <input type="text" name="q" value="{{ query }}" placeholder="Search skills, role..." class="form-input" style="width:250px;">
+        <button type="submit" class="btn btn-primary">Search</button>
+      </form>
+    </div>
+
+    {% if candidates %}
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;">
+      {% for profile in candidates %}
+      <div class="card" style="display:flex;flex-direction:column;">
+        <div style="display:flex;gap:16px;align-items:center;margin-bottom:12px;">
+          <div class="sidebar-avatar" style="width:50px;height:50px;flex-shrink:0;">
+            {% if profile.user.profile_pic %}
+              <img src="{{ profile.user.profile_pic.url }}" alt="{{ profile.user.username }}" style="border-radius:50%;object-fit:cover;width:100%;height:100%;">
+            {% else %}
+              {{ profile.user.first_name|first|upper|default:profile.user.username|first|upper }}
+            {% endif %}
+          </div>
+          <div>
+            <h3 style="font-size:1.1rem;margin-bottom:2px;">{{ profile.user.get_full_name|default:profile.user.username }}</h3>
+            <div style="color:var(--text-muted);font-size:.85rem;">{{ profile.user.email }}</div>
+          </div>
+        </div>
+
+        {% if profile.location %}
+        <div style="font-size:.85rem;color:var(--text-secondary);margin-bottom:8px;">📍 {{ profile.location }}</div>
+        {% endif %}
+
+        {% if profile.skills %}
+        <div class="job-skills" style="margin-bottom:12px;">
+          {% for skill in profile.get_skills_list|slice:":5" %}
+          <span class="skill-tag">{{ skill }}</span>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <div style="margin-top:auto;display:flex;gap:8px;">
+          {% if profile.resume %}
+          <a href="{{ profile.resume.url }}" target="_blank" class="btn btn-outline btn-sm" style="flex:1;">Resume</a>
+          {% endif %}
+          {% if profile.portfolio_url %}
+          <a href="{{ profile.portfolio_url }}" target="_blank" class="btn btn-ghost btn-sm">Portfolio</a>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="card empty-state">
+      <div class="empty-icon">🤷‍♂️</div>
+      <h3>No candidates found</h3>
+      <p>Try adjusting your search query or check back later.</p>
+      <a href="{% url 'suggested_candidates' %}" class="btn btn-ghost">Clear Search</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Job Alerts — CareerHub{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="container" style="max-width:700px;">
+    <div class="page-header">
+      <h1>🔔 Job Alerts</h1>
+      <p style="color:var(--text-secondary);">Get notified when new jobs match your preferences.</p>
+    </div>
+
+    <!-- Create Alert -->
+    <div class="card mb-6" style="background:linear-gradient(135deg,rgba(79,142,247,.08),rgba(124,58,237,.06)); border:1px solid rgba(79,142,247,.3);">
+      <h3 style="margin-bottom:16px;">Create New Alert</h3>
+      <form method="POST" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        {% csrf_token %}
+        <div class="form-group">
+          <label class="form-label">Keywords</label>
+          <input type="text" name="keywords" class="form-input" placeholder="e.g. Python, Remote">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Location</label>
+          <input type="text" name="location" class="form-input" placeholder="e.g. Bangalore">
+        </div>
+        <div style="grid-column: 1 / -1;">
+          <button type="submit" class="btn btn-primary" style="width:100%;">Create Alert</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Existing Alerts -->
+    <h3 style="margin-bottom:16px;">Your Active Alerts</h3>
+    {% if alerts %}
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      {% for alert in alerts %}
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-weight:600;font-size:1rem;margin-bottom:4px;">
+            {% if alert.keywords %}Keywords: <span style="color:var(--primary);">{{ alert.keywords }}</span>{% endif %}
+            {% if alert.keywords and alert.location %} | {% endif %}
+            {% if alert.location %}Location: <span style="color:var(--primary);">{{ alert.location }}</span>{% endif %}
+          </div>
+          <div style="font-size:.8rem;color:var(--text-muted);">Created on {{ alert.created_at|date:"d M Y" }}</div>
+        </div>
+        <form action="{% url 'delete_job_alert' alert.pk %}" method="POST">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-ghost btn-sm" style="color:var(--danger);" onclick="return confirm('Delete this alert?');">🗑️ Delete</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state" style="padding:40px 20px;">
+      <div class="empty-icon">🔕</div>
+      <h3>No active alerts</h3>
+      <p>Create an alert above to stay updated on the latest opportunities.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

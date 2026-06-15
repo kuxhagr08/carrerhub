@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Account — CareerHub{% endblock %}
+{% block meta_description %}Join CareerHub as a candidate or recruiter and kickstart your career journey.{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-bg"></div>
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-logo">💼</div>
+      <h2>Join CareerHub</h2>
+      <p>Create your account and start your journey</p>
+    </div>
+
+    <form method="POST" novalidate>
+      {% csrf_token %}
+
+      <!-- Role Selection -->
+      <div class="form-group">
+        <label class="form-label">I am a...</label>
+        <div class="role-selector">
+          <!-- Candidate Card -->
+          <label class="role-option">
+            <input type="radio" name="role" value="candidate" id="id_role_0"
+              {% if form.role.value == 'candidate' or not form.role.value %}checked{% endif %}>
+            <div class="role-card">
+              <div class="role-icon">👤</div>
+              <div class="role-name">Job Seeker</div>
+              <div style="font-size:.75rem;color:var(--text-muted);margin-top:2px;">Find jobs</div>
+            </div>
+          </label>
+          <!-- Recruiter Card -->
+          <label class="role-option">
+            <input type="radio" name="role" value="recruiter" id="id_role_1"
+              {% if form.role.value == 'recruiter' %}checked{% endif %}>
+            <div class="role-card">
+              <div class="role-icon">🏢</div>
+              <div class="role-name">Recruiter</div>
+              <div style="font-size:.75rem;color:var(--text-muted);margin-top:2px;">Hire talent</div>
+            </div>
+          </label>
+        </div>
+        {% if form.role.errors %}
+          <div class="form-error">⚠️ {{ form.role.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <!-- Name Row -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div class="form-group">
+          <label class="form-label" for="{{ form.first_name.id_for_label }}">First Name</label>
+          {{ form.first_name }}
+          {% if form.first_name.errors %}<div class="form-error">{{ form.first_name.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.last_name.id_for_label }}">Last Name</label>
+          {{ form.last_name }}
+          {% if form.last_name.errors %}<div class="form-error">{{ form.last_name.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="{{ form.username.id_for_label }}">Username</label>
+        {{ form.username }}
+        {% if form.username.errors %}<div class="form-error">{{ form.username.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="{{ form.email.id_for_label }}">Email Address</label>
+        {{ form.email }}
+        {% if form.email.errors %}<div class="form-error">{{ form.email.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="{{ form.phone.id_for_label }}">Phone (Optional)</label>
+        {{ form.phone }}
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div class="form-group">
+          <label class="form-label" for="{{ form.password1.id_for_label }}">Password</label>
+          {{ form.password1 }}
+          <div class="pwd-meter-container">
+            <div class="pwd-meter">
+              <div class="pwd-segment"></div>
+              <div class="pwd-segment"></div>
+              <div class="pwd-segment"></div>
+              <div class="pwd-segment"></div>
+            </div>
+            <div class="pwd-text"></div>
+          </div>
+          {% if form.password1.errors %}<div class="form-error">{{ form.password1.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.password2.id_for_label }}">Confirm Password</label>
+          {{ form.password2 }}
+          {% if form.password2.errors %}<div class="form-error">{{ form.password2.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-full" style="margin-top:8px;">
+        Create Account →
+      </button>
+    </form>
+
+    <div style="text-align:center;margin-top:20px;color:var(--text-muted);font-size:.875rem;">
+      Already have an account? <a href="{% url 'login' %}" style="color:var(--primary);font-weight:600;">Log In</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
